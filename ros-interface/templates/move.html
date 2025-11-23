@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robot Control</title>
+    <script src="{{url_for('static', filename='theme.js')}}"></script>
+    <style>
+        /*
+        Keep the font face declarations from your template for theme consistency.
+        */
+        @font-face {
+          font-family: 'Inter';
+          font-style: normal;
+          font-weight: 400;
+          font-display: swap;
+          src: url("{{url_for('static', filename='fonts/Inter-Regular.woff2')}}") format('woff2');
+        }
+
+        @font-face {
+          font-family: 'Inter';
+          font-style: normal;
+          font-weight: 500;
+          font-display: swap;
+          src: url("{{url_for('static', filename='fonts/Inter-Medium.woff2')}}") format('woff2');
+        }
+
+        @font-face {
+          font-family: 'Inter';
+          font-style: normal;
+          font-weight: 600;
+          font-display: swap;
+          src: url("{{url_for('static', filename='fonts/Inter-SemiBold.woff2')}}") format('woff2');
+        }
+
+        @font-face {
+          font-family: 'Inter';
+          font-style: normal;
+          font-weight: 700;
+          font-display: swap;
+          src: url("{{url_for('static', filename='fonts/Inter-Bold.woff2')}}") format('woff2');
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Base styling for all control buttons, now with explicit CSS properties */
+        .control-button {
+            background-color: #3B82F6; /* blue-600 */
+            color: white;
+            font-weight: bold;
+            padding: 1rem 1.5rem; /* py-4 px-6 */
+            border-radius: 0.75rem; /* rounded-xl */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-lg */
+            transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            font-size: 1.25rem; /* text-xl */
+            width: 80px; /* Uniform width for directional buttons */
+            height: 80px; /* Uniform height for directional buttons */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none; /* Remove default button border */
+            cursor: pointer;
+        }
+
+        .control-button:hover {
+            background-color: #2563EB; /* blue-700 */
+        }
+
+        .control-button:focus {
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.5); /* focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 */
+        }
+
+        /* Specific styling for rotation buttons */
+        .rotate-button {
+            background-color: #9333EA; /* purple-600 */
+            color: white;
+            font-weight: bold;
+            padding: 1rem 1.5rem; /* py-4 px-6 */
+            border-radius: 0.75rem; /* rounded-xl */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-lg */
+            transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            font-size: 1.25rem; /* text-xl */
+            width: 150px; /* Slightly wider for rotation */
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+        }
+
+        .rotate-button:hover {
+            background-color: #7E22CE; /* purple-700 */
+        }
+
+        .rotate-button:focus {
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(147, 51, 234, 0.5); /* focus:ring-4 focus:ring-purple-500 focus:ring-opacity-50 */
+        }
+
+        /* Specific style for the STOP button */
+        #stop-button {
+            background-color: #DC2626; /* red-600 */
+            width: 80px;
+            height: 80px;
+        }
+
+        #stop-button:hover {
+            background-color: #B91C1C; /* red-700 */
+        }
+
+        #stop-button:focus {
+            box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.5); /* focus:ring-red-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-lg transform transition-all duration-300">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-center text-gray-800 mb-6">Move</h1>
+        <p class="text-center text-gray-600 mb-8 leading-relaxed">
+            Use the buttons below for real-time, directional, and rotational robot movement.
+        </p>
+
+        <div id="message-box" class="mb-6 p-4 rounded-lg text-center font-semibold hidden transition-all duration-300"></div>
+
+        <div class="flex flex-col items-center space-y-8">
+
+            <h2 class="text-xl font-bold text-gray-800">Bot Control</h2>
+            <div class="flex flex-col items-center">
+                <button class="control-button mb-2" onclick="sendCommand('forward')">
+                    <span style="font-size: 2.5rem; line-height: 1;">&#x25B2;</span>
+                </button>
+
+                <div class="flex space-x-4">
+                    <button class="control-button" onclick="sendCommand('rotate_left')">
+                        <span style="font-size: 2.5rem; line-height: 1;">&#x21BA;</span>
+                    </button>
+                    <button id="stop-button" class="control-button" onclick="sendCommand('stop')">
+                        <span style="font-size: 1.5rem; line-height: 1;">STOP</span>
+                    </button>
+                    <button class="control-button" onclick="sendCommand('rotate_right')">
+                        <span style="font-size: 2.5rem; line-height: 1;">&#x21BB;</span>
+                    </button>
+                </div>
+
+                <button class="control-button mt-2" onclick="sendCommand('backward')">
+                    <span style="font-size: 2.5rem; line-height: 1;">&#x25BC;</span> </button>
+            </div>
+
+        </div>
+
+        <a href="/" class="block mt-10 text-center text-blue-600 hover:text-blue-800 transition-colors duration-300">
+            &larr; Back to Home
+        </a>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const messageBox = document.getElementById('message-box');
+            
+            /**
+             * Function to display messages to the user.
+             * @param {string} message - The message text.
+             * @param {boolean} isError - If true, displays as an error.
+             */
+            window.showMessage = (message, isError = false) => {
+                messageBox.textContent = message;
+                messageBox.classList.remove('hidden', 'bg-red-200', 'text-red-800', 'bg-green-200', 'text-green-800');
+                if (isError) {
+                    messageBox.classList.add('bg-red-200', 'text-red-800');
+                } else {
+                    messageBox.classList.add('bg-green-200', 'text-green-800');
+                }
+                // Optionally hide the message after a few seconds
+                setTimeout(() => {
+                    messageBox.classList.add('hidden');
+                }, 3000);
+            };
+
+            /**
+             * Function to send robot command via API call.
+             * This is the crucial part you need to adapt for your robot's backend.
+             * @param {string} command - The command string (e.g., 'forward', 'rotate_left').
+             */
+            window.sendCommand = async (command) => {
+                const endpoint = `/robot/control/${command}`; // Example API endpoint
+                const commandButton = event.currentTarget; // Get the button that was clicked
+                
+                // Provide visual feedback
+                commandButton.disabled = true;
+
+                try {
+                    const response = await fetch(endpoint, {
+                        method: 'POST', // Use POST for state-changing operations
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        // You can send a payload if needed, e.g., speed, duration
+                        // body: JSON.stringify({ speed: 0.5, duration: 0.1 }),
+                    });
+
+                    if (response.ok) {
+                        showMessage(`Command sent: ${command.toUpperCase()}`);
+                    } else {
+                        // Attempt to read error message from response if available
+                        const errorData = await response.json().catch(() => ({ message: 'No detailed error message.' }));
+                        throw new Error(`Server responded with status ${response.status}: ${errorData.message || response.statusText}`);
+                    }
+                } catch (error) {
+                    showMessage(`Failed to send command: ${error.message}. Check server status.`, true);
+                } finally {
+                    // Re-enable the button after a short delay or successful response
+                    setTimeout(() => {
+                         commandButton.disabled = false;
+                    }, 100); 
+                }
+            };
+            
+        });
+    </script>
+</body>
+</html>
